@@ -1,0 +1,54 @@
+# Business Intelligence Dashboard
+
+![Dashboard Preview](https://via.placeholder.com/800x400/007bff/ffffff?text=BI+Dashboard+Preview)
+
+A modern, responsive Business Intelligence Dashboard built with HTML, CSS, and JavaScript. Features real-time data visualization, KPI tracking, and interactive charts.
+
+## 🚀 Live Demo
+
+[View Live Demo](https://your-username.github.io/bi-dashboard/)
+
+## ✨ Features
+
+- 📊 **Interactive Charts** - Bar, Pie, Line, and Doughnut charts using Chart.js
+- 📈 **KPI Cards** - Animated counters with trend indicators
+- 🌙 **Dark Mode** - Toggle between light and dark themes
+- 📁 **CSV Import/Export** - Upload and download data
+- 🔍 **Search & Filter** - Filter orders by customer, product, or status
+- 📱 **Responsive Design** - Works on all devices
+- 🔔 **Notifications** - Real-time alerts and updates
+- 👤 **Profile Management** - Upload and change profile picture
+- 🎯 **Pagination** - Efficient table navigation
+- ⌨️ **Keyboard Shortcuts** - Ctrl+R to refresh, Ctrl+D for dark mode
+
+## 🛠️ Technologies Used
+
+- HTML5
+- CSS3 (Flexbox, Grid, Animations)
+- JavaScript (ES6)
+- [Chart.js](https://www.chart.js/) - Data visualization
+- [Font Awesome](https://fontawesome.com/) - Icons
+- LocalStorage - Data persistence
+
+## 📸 Screenshots
+
+### Dashboard Overview
+![Dashboard](screenshots/dashboard.png)
+
+### Dark Mode
+![Dark Mode](screenshots/dark-mode.png)
+
+### Charts Section
+![Charts](screenshots/charts.png)
+
+## 🚀 Getting Started
+
+### Prerequisites
+- Any modern web browser
+- Code editor (VS Code recommended)
+
+### Installation
+
+1. Clone the repository
+```bash
+git clone https://github.com/your-username/bi-dashboard.git

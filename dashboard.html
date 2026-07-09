@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Business Intelligence Dashboard</title>
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+</head>
+
+<body class="dashboard-body" id="dashboardBody">
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h2><i class="fa-solid fa-chart-pie"></i> BI Dashboard</h2>
+        </div>
+        <ul>
+            <li class="active"><i class="fa-solid fa-house"></i> <span>Dashboard</span></li>
+            <li><i class="fa-solid fa-chart-line"></i> <span>Analytics</span></li>
+            <li><i class="fa-solid fa-users"></i> <span>Customers</span></li>
+            <li><i class="fa-solid fa-cart-shopping"></i> <span>Sales</span></li>
+            <li><i class="fa-solid fa-file"></i> <span>Reports</span></li>
+            <li><i class="fa-solid fa-gear"></i> <span>Settings</span></li>
+            <li onclick="logout()" class="logout-btn">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Logout</span>
+            </li>
+        </ul>
+        <div class="sidebar-footer">
+            <div class="user-status">
+                <span class="status-dot"></span>
+                <span>Online</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main -->
+    <div class="main">
+
+        <!-- Topbar -->
+        <div class="topbar">
+            <div class="topbar-left">
+                <h1>Business Intelligence Dashboard</h1>
+                <span class="date-display" id="currentDate"></span>
+            </div>
+            <div class="top-right">
+                <input type="text" placeholder="Search..." id="searchInput">
+                <button id="darkBtn" onclick="toggleDarkMode()">🌙</button>
+                <div class="notification-wrapper">
+                    <i class="fa-solid fa-bell notification" onclick="toggleNotifications()"></i>
+                    <span class="notification-badge" id="notifBadge">3</span>
+                    <div class="notification-dropdown" id="notifDropdown">
+                        <div class="notif-item">
+                            <i class="fa-solid fa-circle-check" style="color:#28a745;"></i>
+                            <span>Order #1005 completed</span>
+                            <small>2 min ago</small>
+                        </div>
+                        <div class="notif-item">
+                            <i class="fa-solid fa-triangle-exclamation" style="color:#ffc107;"></i>
+                            <span>Low stock: Headphones</span>
+                            <small>1 hour ago</small>
+                        </div>
+                        <div class="notif-item">
+                            <i class="fa-solid fa-user-plus" style="color:#007bff;"></i>
+                            <span>New customer registered</span>
+                            <small>3 hours ago</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="profile" onclick="document.getElementById('profileUpload').click()">
+                    <img id="profileImage" src="https://i.pravatar.cc/40" alt="Profile">
+                    <span id="profileName">Admin</span>
+                    <i class="fa-solid fa-camera" style="font-size:12px;color:#888;margin-left:5px;"></i>
+                    <input type="file" id="profileUpload" accept="image/*" style="display:none"
+                        onchange="updateProfileImage(event)">
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Stats Bar -->
+        <div class="quick-stats">
+            <div class="stat-item">
+                <i class="fa-solid fa-arrow-up trend-up"></i>
+                <span>Today's Revenue: <strong>₹8,450</strong></span>
+            </div>
+            <div class="stat-item">
+                <i class="fa-solid fa-arrow-up trend-up"></i>
+                <span>Conversion Rate: <strong>12.5%</strong></span>
+            </div>
+            <div class="stat-item">
+                <i class="fa-solid fa-arrow-down trend-down"></i>
+                <span>Bounce Rate: <strong>23.1%</strong></span>
+            </div>
+            <div class="stat-item">
+                <i class="fa-solid fa-clock"></i>
+                <span>Last Updated: <strong id="lastUpdate">Just now</strong></span>
+            </div>
+        </div>
+
+        <!-- Import & Export -->
+        <div class="import-export">
+            <div class="import-section">
+                <h2><i class="fa-solid fa-upload"></i> Import Sales Data</h2>
+                <input type="file" id="csvFile" accept=".csv">
+                <button onclick="loadCSV()">Import CSV</button>
+            </div>
+            <div class="export-options">
+                <button class="export-btn" onclick="downloadCSV()">
+                    <i class="fa-solid fa-file-csv"></i> Export CSV
+                </button>
+                <button class="export-btn pdf-btn" onclick="exportPDF()">
+                    <i class="fa-solid fa-file-pdf"></i> Export PDF
+                </button>
+            </div>
+            <button class="refresh-btn" onclick="refreshData()">
+                <i class="fa-solid fa-rotate"></i> Refresh
+            </button>
+        </div>
+
+        <!-- KPI Cards -->
+        <div class="cards">
+            <div class="card card-revenue">
+                <div class="card-icon"><i class="fa-solid fa-money-bill-wave"></i></div>
+                <div class="card-content">
+                    <h2 id="revenue">0</h2>
+                    <p>Total Revenue</p>
+                    <span class="card-change positive">↑ 12.5%</span>
+                </div>
+            </div>
+            <div class="card card-orders">
+                <div class="card-icon"><i class="fa-solid fa-truck"></i></div>
+                <div class="card-content">
+                    <h2 id="orders">0</h2>
+                    <p>Orders</p>
+                    <span class="card-change positive">↑ 8.3%</span>
+                </div>
+            </div>
+            <div class="card card-customers">
+                <div class="card-icon"><i class="fa-solid fa-user-group"></i></div>
+                <div class="card-content">
+                    <h2 id="customers">0</h2>
+                    <p>Customers</p>
+                    <span class="card-change positive">↑ 5.7%</span>
+                </div>
+            </div>
+            <div class="card card-profit">
+                <div class="card-icon"><i class="fa-solid fa-chart-simple"></i></div>
+                <div class="card-content">
+                    <h2 id="profit">0</h2>
+                    <p>Profit</p>
+                    <span class="card-change negative">↓ 2.1%</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="charts">
+            <div class="chart-box">
+                <div class="chart-header">
+                    <h3><i class="fa-solid fa-chart-bar"></i> Monthly Sales</h3>
+                    <select id="chartFilter" onchange="updateChartFilter()">
+                        <option value="6">Last 6 Months</option>
+                        <option value="12">Last 12 Months</option>
+                        <option value="all">All Time</option>
+                    </select>
+                </div>
+                <canvas id="salesChart"></canvas>
+            </div>
+            <div class="chart-box">
+                <div class="chart-header">
+                    <h3><i class="fa-solid fa-chart-pie"></i> Sales by Category</h3>
+                </div>
+                <canvas id="pieChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Additional Charts Row -->
+        <div class="charts-row">
+            <div class="chart-box">
+                <div class="chart-header">
+                    <h3><i class="fa-solid fa-chart-line"></i> Revenue Trend</h3>
+                </div>
+                <canvas id="lineChart"></canvas>
+            </div>
+            <div class="chart-box">
+                <div class="chart-header">
+                    <h3><i class="fa-solid fa-chart-scatter"></i> Top Products</h3>
+                </div>
+                <canvas id="doughnutChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Recent Sales with Pagination -->
+        <div class="table-container">
+            <div class="table-header">
+                <h2><i class="fa-solid fa-list"></i> Recent Sales</h2>
+                <div class="table-controls">
+                    <input type="text" placeholder="Filter orders..." id="tableSearch" onkeyup="filterTable()">
+                    <select id="statusFilter" onchange="filterTable()">
+                        <option value="all">All Status</option>
+                        <option value="completed">Completed</option>
+                        <option value="pending">Pending</option>
+                        <option value="cancelled">Cancelled</option>
+                    </select>
+                </div>
+            </div>
+            <div class="table-wrapper">
+                <table id="salesTable">
+                    <thead>
+                        <tr>
+                            <th onclick="sortTable(0)">Order ID <i class="fa-solid fa-sort"></i></th>
+                            <th onclick="sortTable(1)">Customer <i class="fa-solid fa-sort"></i></th>
+                            <th>Product</th>
+                            <th onclick="sortTable(3)">Amount <i class="fa-solid fa-sort"></i></th>
+                            <th>Status</th>
+                            <th>Date</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <tr>
+                            <td>#1001</td>
+                            <td>Rahul Sharma</td>
+                            <td>Laptop</td>
+                            <td>₹65,000</td>
+                            <td><span class="completed">Completed</span></td>
+                            <td>2026-07-09</td>
+                            <td><button class="action-btn view-btn" onclick="viewOrder('#1001')"><i
+                                        class="fa-solid fa-eye"></i></button></td>
+                        </tr>
+                        <tr>
+                            <td>#1002</td>
+                            <td>Priya Patel</td>
+                            <td>Headphones</td>
+                            <td>₹3,200</td>
+                            <td><span class="pending">Pending</span></td>
+                            <td>2026-07-08</td>
+                            <td><button class="action-btn view-btn" onclick="viewOrder('#1002')"><i
+                                        class="fa-solid fa-eye"></i></button></td>
+                        </tr>
+                        <tr>
+                            <td>#1003</td>
+                            <td>Aman Verma</td>
+                            <td>Keyboard</td>
+                            <td>₹2,500</td>
+                            <td><span class="completed">Completed</span></td>
+                            <td>2026-07-08</td>
+                            <td><button class="action-btn view-btn" onclick="viewOrder('#1003')"><i
+                                        class="fa-solid fa-eye"></i></button></td>
+                        </tr>
+                        <tr>
+                            <td>#1004</td>
+                            <td>Sneha Gupta</td>
+                            <td>Mouse</td>
+                            <td>₹1,200</td>
+                            <td><span class="cancelled">Cancelled</span></td>
+                            <td>2026-07-07</td>
+                            <td><button class="action-btn view-btn" onclick="viewOrder('#1004')"><i
+                                        class="fa-solid fa-eye"></i></button></td>
+                        </tr>
+                        <tr>
+                            <td>#1005</td>
+                            <td>Vikas Singh</td>
+                            <td>Monitor</td>
+                            <td>₹15,000</td>
+                            <td><span class="completed">Completed</span></td>
+                            <td>2026-07-07</td>
+                            <td><button class="action-btn view-btn" onclick="viewOrder('#1005')"><i
+                                        class="fa-solid fa-eye"></i></button></td>
+                        </tr>
+                        <tr>
+                            <td>#1006</td>
+                            <td>Ananya Reddy</td>
+                            <td>Smartphone</td>
+                            <td>₹45,000</td>
+                            <td><span class="pending">Pending</span></td>
+                            <td>2026-07-06</td>
+                            <td><button class="action-btn view-btn" onclick="viewOrder('#1006')"><i
+                                        class="fa-solid fa-eye"></i></button></td>
+                        </tr>
+                        <tr>
+                            <td>#1007</td>
+                            <td>Arjun Mehta</td>
+                            <td>Tablet</td>
+                            <td>₹25,000</td>
+                            <td><span class="completed">Completed</span></td>
+                            <td>2026-07-06</td>
+                            <td><button class="action-btn view-btn" onclick="viewOrder('#1007')"><i
+                                        class="fa-solid fa-eye"></i></button></td>
+                        </tr>
+                        <tr>
+                            <td>#1008</td>
+                            <td>Kavya Nair</td>
+                            <td>Smartwatch</td>
+                            <td>₹8,500</td>
+                            <td><span class="cancelled">Cancelled</span></td>
+                            <td>2026-07-05</td>
+                            <td><button class="action-btn view-btn" onclick="viewOrder('#1008')"><i
+                                        class="fa-solid fa-eye"></i></button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="table-footer">
+                <span>Showing <span id="startEntry">1</span> to <span id="endEntry">8</span> of <span
+                        id="totalEntries">8</span> entries</span>
+                <div class="pagination">
+                    <button onclick="prevPage()" id="prevBtn"><i class="fa-solid fa-chevron-left"></i></button>
+                    <span id="pageInfo">Page 1 of 1</span>
+                    <button onclick="nextPage()" id="nextBtn"><i class="fa-solid fa-chevron-right"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>© 2026 Business Intelligence Dashboard. All rights reserved.</p>
+            <div class="footer-links">
+                <a href="#"><i class="fa-regular fa-envelope"></i> Support</a>
+                <a href="#"><i class="fa-regular fa-file-lines"></i> Privacy</a>
+                <a href="#"><i class="fa-regular fa-circle-question"></i> Help</a>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">
+        <div class="toast-content">
+            <i class="fa-solid fa-circle-check" id="toastIcon"></i>
+            <span id="toastMessage">Success!</span>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal" id="orderModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Order Details</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- Dynamic content -->
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+
+</body>
+
+</html>
